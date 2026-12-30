@@ -51,7 +51,7 @@ jobs:
           IPA_URL: ${{ inputs.ipa_url }}
         run: |
           # -q: the normal output shows the final address after a redirect, which is not hidden in the log.
-          wget -q "$IPA_URL" -O ${{ github.workspace }}/spotify.ipa \
+          curl -fLsS --retry 3 "$IPA_URL" -o ${{ github.workspace }}/spotify.ipa \
               || { echo "::error::Could not download the IPA. Check that the link still works."; exit 1; }
           file_type=$(file --mime-type -b ${{ github.workspace }}/spotify.ipa)
           if [[ "$file_type" != "application/x-ios-app" && "$file_type" != "application/zip" ]]; then
@@ -63,7 +63,7 @@ jobs:
           TWEAK_URL: ${{ inputs.tweak_url }}
         run: |
           # -q: the normal output shows the final address after a redirect, which is not hidden in the log.
-          wget -q "$TWEAK_URL" -O ${{ github.workspace }}/eevee.deb \
+          curl -fLsS --retry 3 "$TWEAK_URL" -o ${{ github.workspace }}/eevee.deb \
               || { echo "::error::Could not download the .deb. Check that the link still works."; exit 1; }
           file_type=$(file --mime-type -b ${{ github.workspace }}/eevee.deb)
           if [[ "$file_type" != "application/vnd.debian.binary-package" ]]; then
@@ -79,7 +79,7 @@ jobs:
 
       - name: Install build tools
         run: |
-          brew install make dpkg ldid wget
+          brew install make dpkg ldid
           echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
           python3 -m pip install --upgrade --break-system-packages \
               git+https://github.com/asdfzxcvbn/pyzule-rw.git
